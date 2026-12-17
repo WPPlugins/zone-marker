@@ -3,9 +3,9 @@ Contributors: routetoweb
 Donate link: https://www.routetoweb.co.uk/wordpress-plugins/zone-marker
 Tags: drone, map, photography, video, boundary
 Requires at least: 4.5
-Tested up to: 6.8.2
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.47
+Stable tag: 1.0.48
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,7 @@ v 1.0.44 WP version update and removal of HTML comment 2022/10/17
 v 1.0.45 WP version update (6.4.1) and tested to PHP 8.2 2023/11/24
 v 1.0.46 WP version update (6.5) and tested to PHP 8.2 2024/04/09
 v 1.0.47 Added form nonce and honeypot protection, server-side validation and rate limiting; fixed settings registration, map script loading, email escaping, and uninstall cleanup. Tested to PHP 8.4 2026/12/17
+v 1.0.48 Tested to update to 7.2 2026/12/17
 
 == Upgrade Notice ==
 A Pro version is in development and will bring several sought-after features

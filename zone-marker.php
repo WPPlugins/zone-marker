@@ -5,7 +5,7 @@
 * Author: Andy Gilbert
 * Text Domain: zone-marker
 * Domain Path: /languages
-* Version: 1.0.47
+* Version: 1.0.48
 * Author URI: https://www.routetoweb.co.uk
 * Plugin URI: https://www.routetoweb.co.uk/zone-marker
 */
@@ -13,7 +13,7 @@
 namespace zonemarker;
 
 define( 'GIL_ZM_PLUGIN_NAME', 'Zone Marker' );
-define( 'GIL_ZM_PLUGIN_VERSION', '1.0.47' );
+define( 'GIL_ZM_PLUGIN_VERSION', '1.0.48' );
 
 if( ! function_exists('is_plugin_active')) {
 	require_once( ABSPATH . '/wp-admin/includes/plugin.php' );
