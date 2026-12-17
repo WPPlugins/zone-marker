@@ -7,6 +7,14 @@
 	max-width: 640px;
 }
 
+.gil-zm-honeypot {
+	height: 1px;
+	left: -10000px;
+	overflow: hidden;
+	position: absolute;
+	width: 1px;
+}
+
 /* Resets for the zoom slider */
 .gm-style img {
 max-width: none;

@@ -117,7 +117,7 @@
 			gilZmMarker.setMap( null );
 			for( var i = 0, I = gilZmMarkers.length; i < I && gilZmMarkers[i] != gilZmMarker; ++i );
 				gilZmMarkers.splice( i, 1 );
-				gilZmPath.removeAt( i );
+				let removed = gilZmPath.removeAt( i );
 				gilZmGetMarkers();
 		} );
 		google.maps.event.addListener( gilZmMarker, 'dragend', function() {
@@ -140,7 +140,7 @@
 				if( google.maps.GeocoderStatus.OK == status ) {
 					gilZmLat       = results[0].geometry.location.jb;
 					gilZmLng       = results[0].geometry.location.kb;
-					gilZmZoomLevel = 18;
+					gilZmZoomLevel = 17;
 					gilZmMap.setCenter( results[0].geometry.location );
 					gilZmMap.setZoom( gilZmZoomLevel );
 					//map.setMarker(results[0].geometry.location);
@@ -161,19 +161,38 @@
 	function gilZmGetMarkers(){
 		var gilZmMarker    = '',
 				gilZmZoomLevel = gilZmMap.getZoom(),
-				gilZmCentre    = gilZmMap.getCenter().toUrlValue();
+				gilZmCentre    = gilZmMap.getCenter().toUrlValue(),
+				gilZmPolygon   = [];
 		if ( gilZmMarkers.length > 0 ){
 			for( var i = 0; i < gilZmMarkers.length; i++ ){
 				gilZmMarker += gilZmMarkers[i].position.lat().toPrecision(9) + ',' + gilZmMarkers[i].position.lng().toPrecision(9) + '|';
 			}
+			//if ( gilZmMarkers.length > 2 ){
+				gilZmGetGeometry( gilZmPoly, gilZmMarkers.length );
+			//}
 			gilZmMarker = gilZmMarker.substr( 0, gilZmMarker.length - 1 );
 			$( '#gilZmGoogleMarkers' ).val( gilZmMarker );
 			gilZmMarker += '|' + gilZmMarkers[0].position.lat().toPrecision(9) + ',' + gilZmMarkers[0].position.lng().toPrecision(9);
 			// get the width of the map
 			var gilZmWidth = document.getElementById('gil-zm-google-map').offsetWidth;
-			var gilZmHref = 'https://maps.googleapis.com/maps/api/staticmap?center=' + gilZmCentre + '&path=color:0x00FF00FF|fillcolor:0x00FF0033|weight:3|' + gilZmMarker + '&size=' + gilZmWidth + 'x500&zoom=' + gilZmZoomLevel + '&sensor=false&maptype=hybrid&key=' + gilZmLocalized.googleKey;
-			$( '#gilZmGoogleMapUrl' ).val( gilZmHref );
-			$( '#gilZmLink' ).attr( 'href', gilZmHref );
+			$( '#gilZmGoogleMapUrl' ).val( 'https://maps.googleapis.com/maps/api/staticmap?center=' + gilZmCentre + '&path=color:0x00FF00FF|fillcolor:0x00FF0033|weight:3|' + gilZmMarker + '&size=' + gilZmWidth + 'x500&zoom=' + gilZmZoomLevel + '&sensor=false&maptype=hybrid&key=' + gilZmLocalized.googleKey );
+			$( '#gilZmHref' ).val( 'https://www.google.com/maps/@' + gilZmCentre + ',' +  + gilZmZoomLevel + 'z' );
+		}
+	}
+
+
+
+	function gilZmGetGeometry( gilZmArea, markerLen ){
+		if( markerLen > 2 ){
+			let area = google.maps.geometry.spherical.computeArea(gilZmArea.getPath());
+			let distance = google.maps.geometry.spherical.computeLength(gilZmArea.getPath());
+			document.getElementById('gil-zm-google-map-zone-area').innerHTML = 'Area: ' + area.toFixed(0) + 'm<sup>2</sup>'; // - Perimeter: ' + distance.toFixed(2) + 'm';
+			document.getElementById('gilZmGoogleMapZoneArea').value = area.toFixed(0);
+		}
+		else{
+			document.getElementById('gil-zm-google-map-zone-area').innerHTML = '';
+			document.getElementById('gilZmGoogleMapZoneArea').value = '';
+			//document.getElementById('gilZmSubmit').disabled = true;
 		}
 	}
 
@@ -190,6 +209,8 @@
 				gilZmMarker = '';
 		$( '#gilZmGoogleMapUrl' ).val( 'https://maps.googleapis.com/maps/api/staticmap?center=' + gilZmCentre + '&path=color:0x00FF00FF|fillcolor:0x00FF0033|weight:3|' + gilZmMarker + '&size=' + gilZmWidth + 'x500&zoom=' + gilZmZoomLevel + '&sensor=false&maptype=hybrid&key=' + gilZmLocalized.googleKey );
 		$( '#gilZmAddress' ).val('');
+		$( '#gilZmHref' ).val('');
+		document.getElementById('gilZmSubmit').disabled = false;
 	}
 
 
@@ -209,8 +230,8 @@
 
 
 
-	var requiredCheckboxes = $( '#gil-zm-site-type-group :checkbox[required]' );
-	requiredCheckboxes.on( 'click', function(){
+	let requiredCheckboxes = $( '#gil-zm-site-type-group :checkbox[required]' );
+	requiredCheckboxes.on( 'change', function(){
 		if(requiredCheckboxes.is( ':checked' )) {
 			requiredCheckboxes.removeAttr( 'required');
 		}
@@ -218,4 +239,14 @@
 			requiredCheckboxes.attr( 'required', 'required' );
 		}
 	} );
+
+
+
+	$( "#gilZmDataCapture" ).submit(function( event ) {
+		let area = document.getElementById('gilZmGoogleMapZoneArea').value;
+		if ( area.length < 1 ) {
+			alert( "Please define an area." );
+			event.preventDefault();
+		}
+});
 })(jQuery); // Fully reference jQuery after this point.

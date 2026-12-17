@@ -6,8 +6,8 @@ if ( !function_exists( 'gil_zm_add_options' ) ) {
 		global $gil_zm_active_tab;
 		// validate $_GET or set default
 		$valid_tabs = array('gil_zm_disp_set', 'gil_zm_disp_lay');
-		$gil_zm_active_tab = isset( $_GET[ 'tab' ] ) ? $_GET[ 'tab' ] : 'gil_zm_disp_set';
-		$gil_zm_active_tab = in_array( $gil_zm_active_tab, $valid_tabs ) ? $gil_zm_active_tab : 'gil_zm_disp_set';
+		$requested_tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'gil_zm_disp_set';
+		$gil_zm_active_tab = in_array( $requested_tab, $valid_tabs, true ) ? $requested_tab : 'gil_zm_disp_set';
 		add_options_page( GIL_ZM_PLUGIN_NAME, GIL_ZM_PLUGIN_NAME, 'manage_options', 'gil_zm_section', 'gil_zm_settings_page' );
 	}
 }
@@ -68,6 +68,9 @@ if ( !function_exists( 'gil_zm_settings_page' ) ) {
 if ( !function_exists( 'gil_zm_admin_init' ) ) {
 	function gil_zm_admin_init(){
 		global $gil_zm_active_tab;
+		$valid_tabs = array( 'gil_zm_disp_set', 'gil_zm_disp_lay' );
+		$requested_tab = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'gil_zm_disp_set';
+		$gil_zm_active_tab = in_array( $requested_tab, $valid_tabs, true ) ? $requested_tab : 'gil_zm_disp_set';
 
 		// The following fails on the second register_setting if included in the if statements below
 		// The reason is unknown
@@ -249,6 +252,7 @@ if ( !function_exists( 'gil_zm_settings_section_text' ) ) {
 			<li>Save</li>
 			</ol>
 		</p>
+		<p>Place the shortcode [zonemarker] into you page or post.</p>
 	<?php
 	}
 }
@@ -323,7 +327,7 @@ if ( !function_exists( 'gil_zm_validate_settings' ) ) {
 		$err_msg = array();
 		$gil_zm_google_key_length = isset( $input['gil_zm_google_key'] ) ? strlen( trim( $input['gil_zm_google_key'] ) ) : 0;
 
-		if( preg_match( '/[A-Za-z0-9-]{39}/', $input['gil_zm_google_key'] ) && $gil_zm_google_key_length == 39 ){
+		if( preg_match( '/[A-Za-z0-9_-]{39}/', $input['gil_zm_google_key'] ) && $gil_zm_google_key_length == 39 ){
 			$options['gil_zm_google_key'] = trim( sanitize_text_field( $input['gil_zm_google_key'] ) );
 			$valid = $options;
 		}
